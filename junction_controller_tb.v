@@ -1,0 +1,3 @@
+module junction_controller_tb;
+
+endmodule
