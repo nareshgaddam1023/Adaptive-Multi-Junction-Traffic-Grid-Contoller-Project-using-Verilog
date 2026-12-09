@@ -2,7 +2,7 @@ module generic_timer #(
     parameter COUNTER_WIDTH = 8
 )(
     input clk,reset,timer_start,
-    input [COUNTER_WIDTH-1:0] COUNTER_WIDTH,
+    input [COUNTER_WIDTH-1:0] count_target,
     output reg timer_done
 );
 
