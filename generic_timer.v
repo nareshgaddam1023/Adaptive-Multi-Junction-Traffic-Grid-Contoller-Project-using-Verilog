@@ -44,9 +44,7 @@ reg timer_done_nxt;
             else begin
                 counter_nxt = counter_r + 1'b1;
                 end
-            
-        end
-        
+        end    
     end
 
 // Sequential state logic (single clock, synchronous active-high reset)
