@@ -35,7 +35,7 @@ reg timer_done_nxt;
             
         else if (timer_active) begin  // if timer is active and count_target is not equal to 0
             
-            if (counter_r == target_reg - 1) begin
+            if (counter_r == target_reg - 1'b1) begin
                 counter_nxt = 0;
                 timer_active_nxt = 1'b0;
                 timer_done_nxt = 1'b1;
@@ -53,7 +53,7 @@ reg timer_done_nxt;
     always @(posedge clk) begin
         if (reset) begin
             counter_r <= {COUNTER_WIDTH{1'b0}};
-            timer_done <= 0;
+            timer_done <= {COUNTER_WIDTH{1'b0}};
             target_reg <= 0;
             timer_active <= 0;
         end
