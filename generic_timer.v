@@ -29,8 +29,7 @@ reg timer_done_nxt;
                 
             else begin
                 timer_active_nxt = 1'b1;
-            end
-            
+            end 
         end
             
         else if (timer_active) begin  // if timer is active and count_target is not equal to 0
