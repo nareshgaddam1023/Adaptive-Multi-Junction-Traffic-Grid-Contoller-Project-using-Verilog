@@ -7,12 +7,12 @@ module generic_timer #(
     output [COUNTER_WIDTH-1:0] timer_count
 );
 
-assign timer_count = counter_r;
-
 reg [COUNTER_WIDTH-1:0] counter_r,counter_nxt;
 reg [COUNTER_WIDTH-1:0] target_reg,target_reg_nxt;
 reg timer_active,timer_active_nxt;
 reg timer_done_nxt;
+
+assign timer_count = counter_r;
 
 // Combinational next-state logic 
     always@(*) begin
