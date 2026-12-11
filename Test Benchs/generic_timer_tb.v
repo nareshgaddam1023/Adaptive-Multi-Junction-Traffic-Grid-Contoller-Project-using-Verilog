@@ -58,7 +58,7 @@ module generic_timer_tb;
         reset = 1; // on reset
         // Test 1 => Normal counting on the target
         timer_start_4 = 1'b0; timer_start_8 = 1'b0; timer_start_12 = 1'b0; // initializing the timer start
-        count_target_4 = 4'd7; count_target_8 = 8'd15; count_target_12 = 12'd26; // setting target
+        count_target_4 = 4'd7; count_target_8 = 8'd12; count_target_12 = 12'd20; // setting target
         repeat (2) @(posedge clk); 
         reset = 0;  // releasing reset
         @(negedge clk);
