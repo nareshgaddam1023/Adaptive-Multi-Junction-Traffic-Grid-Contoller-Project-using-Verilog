@@ -81,7 +81,7 @@ module generic_timer_tb;
         #1;
         $display("t=%0t => 12-bit timer done of target = %0d ", $time, count_target_12);
         end
-        join_none
+        join
 
         @(negedge clk);
         timer_start_4 = 1'b0; timer_start_8 = 1'b0; timer_start_12 = 1'b0; // timer stops
