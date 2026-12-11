@@ -50,68 +50,45 @@ module generic_timer_tb;
     initial begin
         reset = 1;
         // Test 1 => Normal counting on the target
-        timer_start_4 = 1'b0; count_target_4 = 4'd7;
+        timer_start_4 = 1'b0; timer_start_8 = 1'b0; timer_start_12 = 1'b0;
+        count_target_4 = 4'd7; count_target_8 = 4'd15; count_target_12 = 4'd26;
         repeat (2) @(posedge clk); 
         reset = 0; @(posedge clk);
-        timer_start_4 = 1'b1;
+        timer_start_4 = 1'b1; timer_start_8 = 1'b1; timer_start_12 = 1'b1;
+
         @(posedge timer_done_4);
         $display("t=%0t => 4-bit timer done of target = %0d", $time, count_target_4);
-        timer_start_4 = 1'b0;
-        repeat (2) @(posedge clk);
+
+        @(posedge timer_done_8);
+        $display("t=%0t => 8-bit timer done of target = %0d ", $time, count_target_8);
+
+        @(posedge timer_done_12);
+        $display("t=%0t => 12-bit timer done of target = %0d ", $time, count_target_12);
+
+        timer_start_4 = 1'b0; timer_start_8 = 1'b0; timer_start_12 = 1'b0;
+        repeat (3) @(posedge clk);
 
         // Test 2 => when count_target is 0
-        count_target_4 = 8'd0;
-        timer_start_4  = 1'b1;
+        count_target_4 = 8'd0; count_target_8 = 8'd0;
+        timer_start_4  = 1'b1; timer_start_8 = 1'b1;
         @(posedge clk);
-        $display("t=%0t => target=0 check => timer_done_4 = %b", $time, timer_done_4); // check wheather the timer_done is going high immediately or not
+        $display("t=%0t => target=0 check => timer_done_4 = %b", $time, timer_done_4);
+        $display("t=%0t => target=0 check => timer_done_8 = %b", $time, timer_done_8); // check wheather the timer_done is going high immediately or not
         @(posedge clk);
         timer_start_4 = 1'b0;
+        timer_start_8 = 1'b0;
         repeat (3) @(posedge clk);
 
         // Test 3 => Reset while timer is counting
-        count_target_4 = 4'd6;
-        timer_start_4  = 1'b1;
-        repeat (4) @(posedge clk);
+        count_target_4 = 4'd6; count_target_8 = 4'd10;
+        timer_start_4  = 1'b1; timer_start_8  = 1'b1;
+        repeat (3) @(posedge clk);
         reset = 1'b1;
         @(posedge clk);
         $display("t=%0t => mid-count reset check => timer_done=%b", $time, timer_done_4);
-        reset   = 1'b0;
-        timer_start_4 = 1'b0;
-        repeat (3) @(posedge clk);
-        $finish;
-    end
-
-    // for width of 8
-    initial begin
-        reset = 1;
-        // Test 1 => Normal counting on the target
-        timer_start_8 = 1'b0; count_target_8 = 4'd15;
-        repeat (2) @(posedge clk); 
-        reset = 0; @(posedge clk);
-        timer_start_8 = 1'b1;
-        @(posedge timer_done_8);
-        $display("t=%0t => 8-bit timer done of target = %0d ", $time, count_target_8);
-        timer_start_8 = 1'b0;
-        repeat (2) @(posedge clk);
-
-        // Test 2 => when count_target is 0
-        count_target_8 = 8'd0;
-        timer_start_8 = 1'b1;
-        @(posedge clk);
-        $display("t=%0t => target=0 check => timer_done_8 = %b", $time, timer_done_8); // check wheather the timer_done is going high immediately or not
-        @(posedge clk);
-        timer_start_8 = 1'b0;
-        repeat (3) @(posedge clk);
-
-        // Test 3 => Reset while timer is counting
-        count_target_8 = 4'd10;
-        timer_start_8  = 1'b1;
-        repeat (4) @(posedge clk);
-        reset = 1'b1;
-        @(posedge clk);
         $display("t=%0t => mid-count reset check => timer_done=%b", $time, timer_done_8);
         reset   = 1'b0;
-        timer_start_8 = 1'b0;
+        timer_start_4 = 1'b0; timer_start_8 = 1'b0;
         repeat (3) @(posedge clk);
         $finish;
     end
@@ -120,13 +97,12 @@ module generic_timer_tb;
     initial begin
         reset = 1;
         // Test 1 => Normal counting on the target
-        timer_start_12 = 1'b0; count_target_12 = 4'd26;
+        
         repeat (2) @(posedge clk); 
         reset = 0; @(posedge clk);
-        timer_start_12 = 1'b1;
-        @(posedge timer_done_12);
-        $display("t=%0t => 12-bit timer done of target = %0d ", $time, count_target_12);
-        timer_start_12 = 1'b0;
+        
+        
+        
         repeat (2) @(posedge clk);
 
         // Test 2 => when count_target is 0
