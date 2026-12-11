@@ -46,26 +46,22 @@ module generic_timer_tb;
         );
 
 
-    // for width of 4
     initial begin
-        reset = 1;
+        reset = 1; // on reset
         // Test 1 => Normal counting on the target
-        timer_start_4 = 1'b0; timer_start_8 = 1'b0; timer_start_12 = 1'b0;
-        count_target_4 = 4'd7; count_target_8 = 4'd15; count_target_12 = 4'd26;
+        timer_start_4 = 1'b0; timer_start_8 = 1'b0; timer_start_12 = 1'b0; // initializing the timer start
+        count_target_4 = 4'd7; count_target_8 = 4'd15; count_target_12 = 4'd26; // setting target
         repeat (2) @(posedge clk); 
-        reset = 0; @(posedge clk);
-        timer_start_4 = 1'b1; timer_start_8 = 1'b1; timer_start_12 = 1'b1;
-
-        @(posedge timer_done_4);
+        reset = 0; @(posedge clk); // releasing reset
+        timer_start_4 = 1'b1; timer_start_8 = 1'b1; timer_start_12 = 1'b1; // timer starts now
+        // detects the timer done after competion of target cycles
+        @(posedge timer_done_4); 
         $display("t=%0t => 4-bit timer done of target = %0d", $time, count_target_4);
-
         @(posedge timer_done_8);
         $display("t=%0t => 8-bit timer done of target = %0d ", $time, count_target_8);
-
         @(posedge timer_done_12);
         $display("t=%0t => 12-bit timer done of target = %0d ", $time, count_target_12);
-
-        timer_start_4 = 1'b0; timer_start_8 = 1'b0; timer_start_12 = 1'b0;
+        timer_start_4 = 1'b0; timer_start_8 = 1'b0; timer_start_12 = 1'b0; // timer stops
         repeat (3) @(posedge clk);
 
         // Test 2 => when count_target is 0
