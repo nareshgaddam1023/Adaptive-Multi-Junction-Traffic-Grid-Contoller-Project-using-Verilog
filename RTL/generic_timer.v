@@ -1,10 +1,13 @@
 module generic_timer #(
-    parameter COUNTER_WIDTH = 8
+    parameter COUNTER_WIDTH = 16
 )(
     input clk,reset,timer_start,
     input [COUNTER_WIDTH-1:0] count_target,
-    output reg timer_done
+    output reg timer_done,
+    output [COUNTER_WIDTH-1:0] timer_count
 );
+
+assign timer_count = counter_r;
 
 reg [COUNTER_WIDTH-1:0] counter_r,counter_nxt;
 reg [COUNTER_WIDTH-1:0] target_reg,target_reg_nxt;
@@ -50,14 +53,15 @@ reg timer_done_nxt;
     always @(posedge clk) begin
         if (reset) begin
             counter_r <= {COUNTER_WIDTH{1'b0}};
-            timer_done <= {COUNTER_WIDTH{1'b0}};
+            timer_done <= 0;
             target_reg <= 0;
             timer_active <= 0;
         end
             
         else begin
             counter_r <= counter_nxt;
-            timer_active <= timer_active_nxt;target_reg <= target_reg_nxt;
+            timer_active <= timer_active_nxt;
+            target_reg <= target_reg_nxt;
             timer_done <= timer_done_nxt;
         end
         
