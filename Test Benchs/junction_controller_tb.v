@@ -77,10 +77,17 @@ module junction_controller_tb;
         @(negedge clk);
         Ped_request_A = 1'b1;
         Ped_grant_A = 1'b1;
-        $display("t=%0t => Ped_request_A asserted during NS_YELLOW", $time);
+        $display("t=%0t => Ped_request_A requested during NS_YELLOW", $time);
         @(posedge clk);
         @(negedge clk); Ped_request_A = 1'b0;
         $display("t=%0t => Ped_request_A released early", $time);
+        repeat (2) @(posedge clk);
+        Ped_request_B = 1'b1;
+        Ped_grant_B = 1'b1;
+        $display("t=%0t => Ped_request_B requested during NS_YELLOW", $time);
+        @(posedge clk);
+        @(negedge clk); Ped_request_B = 1'b0;
+        $display("t=%0t => Ped_request_B released early", $time);
         // Waiting through pedestrian crossing and next full cycle completion
         repeat (35) @(posedge clk);
         $display("t=%0t => junction_controller finished.", $time);
