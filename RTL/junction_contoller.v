@@ -55,13 +55,11 @@ module junction_controller #(
                 if(timer_done)
                     state_nxt = NS_YELLOW;
             end
-
             // NORTH-SOUTH YELLOW state
             NS_YELLOW: begin
                 if(timer_done)
                     state_nxt = ALL_RED_1;
             end
-
             // FIRST ALL-RED state
             ALL_RED_1: begin
                 if(timer_done)begin
@@ -75,19 +73,16 @@ module junction_controller #(
                     end
                 end
             end
-
             // EAST-WEST GREEN state
             EW_GREEN: begin
                 if(timer_done)
                     state_nxt = EW_YELLOW;
             end
-
             // EAST-WEST YELLOW state
             EW_YELLOW: begin 
                 if(timer_done)
                     state_nxt = ALL_RED_2;
             end
-
             // SECOND ALL-RED state
             ALL_RED_2: begin
                 if(timer_done) begin
@@ -101,13 +96,11 @@ module junction_controller #(
                         end
                 end
             end
-            
             // PEDESTRIAN state
             PEDESTRIAN: begin
                 if(timer_done)
                     state_nxt = pedestrian_return_state;
             end
-            
             // default state should be NORTH-SOUTH GREEN
             default: state_nxt = NS_GREEN;
         endcase
@@ -164,33 +157,28 @@ module junction_controller #(
                 NS_green = 1'b1;
                 NS_red = 1'b0;
             end
-
             NS_YELLOW: begin
                 NS_yellow = 1'b1;
                 NS_red = 1'b0;
             end
-
             EW_GREEN: begin
                 EW_green = 1'b1;
                 EW_red = 1'b0;
             end
-
             EW_YELLOW: begin
                 EW_yellow = 1'b1;
                 EW_red = 1'b0;
             end
-
             ALL_RED_1,ALL_RED_2: begin
                 NS_red = 1'b1;
                 EW_red = 1'b1;
             end
-
             PEDESTRIAN: begin
                 NS_red = 1'b1;
                 EW_red = 1'b1;
                 Ped_light = 1'b1;
             end
-                
+            
             default: begin
                 NS_red = 1'b1;
                 EW_red = 1'b1;
