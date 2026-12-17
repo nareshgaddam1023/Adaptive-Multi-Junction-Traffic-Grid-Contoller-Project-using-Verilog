@@ -35,9 +35,8 @@ module junction_controller #(
     wire timer_done;
     
     // Timer Instance
-    generic_timer #(
-        .COUNTER_WIDTH(COUNTER_WIDTH)
-    ) timer_instance (.clk(clk),.reset(reset),.timer_start(timer_start),.count_target(timer_target),.timer_done(timer_done),.timer_count(timer_count));
+    generic_timer #(.COUNTER_WIDTH(COUNTER_WIDTH))
+    timer_instance(.clk(clk),.reset(reset),.timer_start(timer_start),.count_target(timer_target),.timer_done(timer_done),.timer_count(timer_count));
     
     // Combinational next-state logic
     always@(*) begin
