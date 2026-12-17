@@ -55,17 +55,19 @@ module junction_controller #(
         end
         // state transitions
         case(state)
-            // NORTH-SOUTH GREEN
+            // NORTH-SOUTH GREEN state
             NS_GREEN: begin
                 if(timer_done)
                     state_nxt = NS_YELLOW;
             end
-            // NORTH-SOUTH YELLOW
+
+            // NORTH-SOUTH YELLOW state
             NS_YELLOW: begin
                 if(timer_done)
                     state_nxt = ALL_RED_1;
             end
-            // FIRST ALL-RED
+
+            // FIRST ALL-RED state
             ALL_RED_1: begin
                 if(timer_done)begin
                     if(pedestrian_pending && Ped_grant) begin
@@ -78,17 +80,20 @@ module junction_controller #(
                     end
                 end
             end
-            // EAST-WEST GREEN
+
+            // EAST-WEST GREEN state
             EW_GREEN: begin
                 if(timer_done)
                     state_nxt = EW_YELLOW;
             end
-            // EAST-WEST YELLOW
+
+            // EAST-WEST YELLOW state
             EW_YELLOW: begin 
                 if(timer_done)
                     state_nxt = ALL_RED_2;
             end
-            // SECOND ALL-RED
+
+            // SECOND ALL-RED state
             ALL_RED_2: begin
                 if(timer_done) begin
                     if(pedestrian_pending && Ped_grant) begin 
@@ -101,7 +106,8 @@ module junction_controller #(
                         end
                 end
             end
-            // PEDESTRIAN
+            
+            // PEDESTRIAN state
             PEDESTRIAN: begin
                 if(timer_done)
                     state_nxt = pedestrian_return_state;
@@ -123,6 +129,7 @@ module junction_controller #(
             EW_YELLOW: timer_target = YELLOW_TIME;
             ALL_RED_1, ALL_RED_2: timer_target = RED_TIME;
             PEDESTRIAN: timer_target = PED_TIME;
+
             default: timer_target = RED_TIME;
         endcase
     end
@@ -162,22 +169,27 @@ module junction_controller #(
                 NS_green = 1'b1;
                 NS_red = 1'b0;
             end
+
             NS_YELLOW: begin
                 NS_yellow = 1'b1;
                 NS_red = 1'b0;
             end
+
             EW_GREEN: begin
                 EW_green = 1'b1;
                 EW_red = 1'b0;
             end
+
             EW_YELLOW: begin
                 EW_yellow = 1'b1;
                 EW_red = 1'b0;
             end
+
             ALL_RED_1,ALL_RED_2: begin
                 NS_red = 1'b1;
                 EW_red = 1'b1;
             end
+
             PEDESTRIAN: begin
                 NS_red = 1'b1;
                 EW_red = 1'b1;
