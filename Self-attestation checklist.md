@@ -31,3 +31,5 @@ This checklist tracks the development, testing and verification activities compl
 - [x]  Created a standalone junction controller testbench.
 - [x]  Verified the complete traffic signal sequence.
 - [x]  Captured the required simulation waveforms.
+
+### Task-3 — System Integration
