@@ -1,10 +1,10 @@
 This document records the issues identified during different stages of project development and the actions taken to resolve them.
 
-### Task 1 — Architecture & Planning
+### Task-1 — Architecture & Planning
 Task 1 mainly focused on understanding the project requirements and planning the overall design. 
 So, No major technical bugs were encountered during this task.
 
-### Generic Timer and Junction Controller RTL and testbenchs
+### Task-2 Generic Timer and Junction Controller RTL and testbenchs
 This task involved developing the generic timer and junction controller using Verilog HDL.
 
 | Bug ID | Issue Identified | Solution | Status |
