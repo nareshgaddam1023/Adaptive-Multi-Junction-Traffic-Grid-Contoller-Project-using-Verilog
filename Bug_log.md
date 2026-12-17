@@ -12,3 +12,4 @@ This task involved developing the generic timer and junction controller using Ve
 | BUG-01 | Timer was not stopping at the expected count | Corrected the terminal count condition | Resolved |
 | BUG-02 | Some signal transitions were not appearing correctly | Corrected the timing and transition conditions | Resolved |
 | BUG-03 | Yellow signal duration was incorrect | Corrected the timing configuration | Resolved |
+| BUG-04 | Timer was not counting correctly | Corrected the timer counting and reset conditions | Resolved |
