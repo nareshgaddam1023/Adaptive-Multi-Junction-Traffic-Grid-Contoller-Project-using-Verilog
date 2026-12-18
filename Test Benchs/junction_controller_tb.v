@@ -53,7 +53,7 @@ module junction_controller_tb;
         .PED_TIME(B_PED_TIME)
     ) dut2 (.clk(clk),.reset(reset),.Ped_request(Ped_request_B),.Ped_grant(Ped_grant_B),.NS_green(NS_green_B),.NS_yellow(NS_yellow_B),.NS_red(NS_red_B),.EW_green(EW_green_B),.EW_yellow(EW_yellow_B),.EW_red(EW_red_B),.Ped_light(Ped_light_B));
     
-    // reset and intitializing the values
+    // task for reset and intitializing the values
     task automatic apply_reset; begin
         reset = 1'b1;
         Ped_request_A = 1'b0;
