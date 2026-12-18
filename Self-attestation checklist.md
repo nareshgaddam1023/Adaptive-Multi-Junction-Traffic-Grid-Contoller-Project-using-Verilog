@@ -45,6 +45,7 @@ This checklist tracks the development, testing and verification activities compl
 - [ ] Integrated generic_timer into Junction A
 - [ ] Integrated generic_timer into Junction B
 - [ ] Verified timer expiration and reset
+
 **Pedestrian Arbitration:**
 - [ ] Created ped_arbiter module
 - [ ] Connected requests from both junctions
@@ -55,6 +56,7 @@ This checklist tracks the development, testing and verification activities compl
 - [ ] Tested repeated simultaneous requests
 - [ ] Verified no starvation
 - [ ] Verified arbiter independence from junction FSM states
+
 **Green-Wave Coordination:**
 - [ ] Implemented green-wave coordination
 - [ ] Connected Junction A NS green reference
@@ -62,6 +64,7 @@ This checklist tracks the development, testing and verification activities compl
 - [ ] Verified Junction B NS green activation
 - [ ] Measured actual green-wave delay in simulation
 - [ ] Captured green-wave waveform
+
 **Emergency Override:**
 - [ ] Added emergency_override input to amtgc_top
 - [ ] Implemented emergency priority
