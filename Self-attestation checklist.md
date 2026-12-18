@@ -33,6 +33,7 @@ This checklist tracks the development, testing and verification activities compl
 - [x]  Captured the required simulation waveforms
 
 ### Task-3 — System Integration, Green Wave Coordination and Pedestrian Arbitration
+**Top-level and Generic Timer Integration:**
 - [ ] Created amtgc_top module
 - [ ] Replaced the temporary Task 2 top-level design
 - [ ] Instantiated Junction A controller
@@ -44,6 +45,7 @@ This checklist tracks the development, testing and verification activities compl
 - [ ] Integrated generic_timer into Junction A
 - [ ] Integrated generic_timer into Junction B
 - [ ] Verified timer expiration and reset
+**Pedestrian Arbitration:**
 - [ ] Created ped_arbiter module
 - [ ] Connected requests from both junctions
 - [ ] Implemented round-robin arbitration
@@ -53,12 +55,14 @@ This checklist tracks the development, testing and verification activities compl
 - [ ] Tested repeated simultaneous requests
 - [ ] Verified no starvation
 - [ ] Verified arbiter independence from junction FSM states
+**Green-Wave Coordination:**
 - [ ] Implemented green-wave coordination
 - [ ] Connected Junction A NS green reference
 - [ ] Connected coordination logic to Junction B
 - [ ] Verified Junction B NS green activation
 - [ ] Measured actual green-wave delay in simulation
 - [ ] Captured green-wave waveform
+**Emergency Override:**
 - [ ] Added emergency_override input to amtgc_top
 - [ ] Implemented emergency priority
 - [ ] Verified both junctions enter all-red
@@ -66,3 +70,4 @@ This checklist tracks the development, testing and verification activities compl
 - [ ] Verified all-red condition remains active
 - [ ] Tested emergency during pedestrian operation
 - [ ] Verified safe recovery after emergency release
+
