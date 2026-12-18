@@ -2,13 +2,6 @@ module junction_controller #(
     parameter COUNTER_WIDTH = 16,
     parameter GREEN_TIME  = 8,
     parameter YELLOW_TIME = 3, 
-    parameter RED_TIME    = 4,
-    parameter PED_TIME    = 5
-)(
-    input clk,reset,module junction_controller #(
-    parameter COUNTER_WIDTH = 16,
-    parameter GREEN_TIME  = 8,
-    parameter YELLOW_TIME = 3, 
     parameter RED_TIME    = 2,
     parameter PED_TIME    = 5
 )(
