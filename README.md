@@ -5,6 +5,7 @@ A parameterized, synthesizable Verilog RTL design for a coordinated two-junction
   This project aims to design an adaptive traffic control system using Verilog HDL. It consists of two 4-way traffic junctions (Junction-A & Junction-B) that work together to improve traffic flow and safety. The system includes coordinated traffic signals, pedestrian request handling, and emergency vehicle priority.
 
 ### Objectives
+
   * **Deterministic 4-Way Phase Control:** Control North-South and East-West traffic signals using a Moore FSM. Enforced All-Red safety clearances between conflicting movements.
   * **Adaptive Green Timing:** Use configurable timers to manage different traffic signal phases respecting minimum and maximum bounds.
   * **Green-Wave Offset Synchronization:** Coordinate green signal timing between Junction A and Junction B to improve traffic flow.
@@ -13,6 +14,7 @@ A parameterized, synthesizable Verilog RTL design for a coordinated two-junction
 
 ### System Architecture
   The planned system consists of the following modules:
+  
   * **AMTGC_TOP** – Top-level module connecting all system components.
   * **junction_controller** – Controls traffic signal phases using a parameterized Moore FSM.
   * **generic_timer** – Independent timer module supporting configurable phase durations.
@@ -21,9 +23,9 @@ A parameterized, synthesizable Verilog RTL design for a coordinated two-junction
   * **emergency_controller** – Manages emergency override and safe traffic transitions.
 
 ### Project Status
-  **Task-1: System Architecture Planning** **(Completed)**
-    * Defined the full multi-junction architecture, module hierarchy, and interfaces.
-    * Defined the green-wave coordination mechanism, shared pedestrian arbitration and emergency override functionality.
-    * Selected a single clock domain with synchronous reset and drafted a verification plan covering 15+ test scenarios.
+
+  **Task-1: System Architecture Planning (Completed)**
+    *
+
   **Task-2: Parameterized RTL Module Design  (Completed)**
     
