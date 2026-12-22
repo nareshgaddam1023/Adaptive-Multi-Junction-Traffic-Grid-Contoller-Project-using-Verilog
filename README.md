@@ -25,7 +25,9 @@ A parameterized, synthesizable Verilog RTL design for a coordinated two-junction
 ### Project Status
 
   **Task-1: System Architecture Planning (Completed)**
-    *
-
+    * Defined the full multi-junction architecture, module hierarchy, and interfaces.
+    * Defined the green-wave coordination mechanism, shared pedestrian arbitration and emergency override functionality.
+    * Selected a single clock domain with synchronous reset and drafted a verification plan covering 15+ test scenarios.
+    
   **Task-2: Parameterized RTL Module Design  (Completed)**
     
