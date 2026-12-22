@@ -30,4 +30,6 @@ A parameterized, synthesizable Verilog RTL design for a coordinated two-junction
   * Selected a single clock domain with synchronous reset and drafted a verification plan covering 15+ test scenarios.
     
   **Task-2: Parameterized RTL Module Design  (Completed)**
-    
+  * Designed the reusable **generic_timer** and parameterized Moore FSM **junction_controller** modules.
+  * Implemented configurable phase timing, non-zero All-Red safety intervals, and pedestrian request handling.
+  * Built dedicated testbenches and verified both modules through simulation.
