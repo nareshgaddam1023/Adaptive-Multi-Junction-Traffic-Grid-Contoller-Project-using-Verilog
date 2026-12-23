@@ -69,5 +69,4 @@ This task integrates the individual modules developed in the previous tasks into
 **Timing Parameters:**
   * Junction A and Junction B use different configurable timing parameters.
   * Green-wave minimum and maximum delays follow Task 1 specifications.
-  * Emergency response time is bounded by the documented clock-cycle limit.
   * All timing requirements are verified through simulation.
