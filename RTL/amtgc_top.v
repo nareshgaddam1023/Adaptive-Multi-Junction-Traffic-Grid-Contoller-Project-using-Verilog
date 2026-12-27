@@ -53,17 +53,18 @@ module amtgc_top(
 
      // Emergency Override
      reg emerg_hold_q;
-     reg [1:0] emerg_entry_cnt;
      always @(posedge clk) begin
           if (reset) begin
-          emerg_hold_q         <= 1'b0;
-          emerg_entry_cnt      <= 2'd0;
-          emerg_all_red_active <= 1'b0;
+               emerg_hold_q         <= 1'b0;
+               emerg_all_red_active <= 1'b0;
           end
           else if (emergency_override) begin
-          emerg_hold_q         <= 1'b1;
-          emerg_all_red_active <= 1'b1;
-
+               emerg_hold_q         <= 1'b1;
+               emerg_all_red_active <= 1'b1;
+          end
+          else begin
+               emerg_hold_q <= 1'b0;
+               emerg_all_red_active <= 1'b0;
           end
      end
      
