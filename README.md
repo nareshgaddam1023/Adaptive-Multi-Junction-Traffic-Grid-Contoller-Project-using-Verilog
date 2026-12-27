@@ -1,4 +1,4 @@
-# Adaptive-Multi-Junction-Traffic-Grid-Contoller-Project-using-Verilog
+# Adaptive-Multi-Junction-Traffic-Grid-Contoller-Project
 A parameterized, synthesizable Verilog RTL design for a coordinated two-junction (Junction-A & Junction-B) 4-way traffic control system. The system features green-wave offset synchronization, starvation-free shared pedestrian arbitration, traffic-density-based adaptive green timing, and a bounded-latency emergency override.
 
 ### Project Overview
