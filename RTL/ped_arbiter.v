@@ -9,61 +9,135 @@ module ped_arbiter (
 );
     
     reg turn_ptr; // when '0' -> Junction-A gets tie-breaker next; when '1' -> Junction B gets tie-breaker next
-    reg next_grant_a;
-    reg next_grant_b;
-    reg next_turn_ptr;
-
-    // checking wheather which request is came and which pedestrain is active before
-    wire elig_a = req_a & ~busy_a & ~busy_b; 
-    wire elig_b = req_b & ~busy_a & ~busy_b;
+    reg pending_a,next_pending_a;
+    reg pending_b,next_pending_b;
+    reg grant_pending,grant_pending_next;
+    reg turn_ptr_next;
+    reg next_grant_a,next_grant_b;
+    reg selected,next_selected; // if '0' Junction-A pedestrain selected & if '1' Junction-B pedestrain selected
     
     // Combinational logic
     always @ (*) begin
-        next_grant_a   = 1'b0;
-        next_grant_b   = 1'b0;
-        next_turn_ptr  = turn_ptr;
-        case ({elig_a, elig_b})
-            2'b10: begin // if elig_a is high and elig_b is low
-                next_grant_a  = 1'b1;
-                next_turn_ptr = 1'b1;
-            end
+        next_pending_a = pending_a;
+        next_pending_b = pending_b;
+        grant_pending_next = grant_pending;
+        next_selected = selected;
+        turn_ptr_next = turn_ptr;
+        next_grant_a = 1'b0;
+        next_grant_b = 1'b0;
+                
+        // Capturing request from Junction-A
+        if (req_a)
+            next_pending_a = 1'b1;
+        else
+            next_pending_a = 1'b0;
+
+        // Capturing request from Junction-B
+        if (req_b)
+            next_pending_b = 1'b1;
+        else   
+            next_pending_b = 1'b0;
+
+        case (grant_pending)
             
-            2'b01: begin // if elig_a is low and elig_b is high
-                next_grant_b  = 1'b1;
-                next_turn_ptr = 1'b0;
+            1'b1: begin
+                case (selected)
+                    1'b0: begin
+                        next_grant_a = 1'b1;
+                        if (busy_a) begin
+                            grant_pending_next = 1'b0;
+                            next_pending_a = 1'b0;
+                            turn_ptr_next = 1'b1;
+                        end
+                    end
+                    1'b1: begin
+                        next_grant_b = 1'b1;
+                        if (busy_b) begin
+                            grant_pending_next = 1'b0;
+                            next_pending_b = 1'b0;
+                            turn_ptr_next = 1'b0;
+                        end
+                    end
+
+                    default: begin
+                        next_grant_a = 1'b0;
+                        next_grant_b = 1'b0;
+                        grant_pending_next = 1'b0;
+                    end
+                endcase
             end
+
+            1'b0: begin
             
-            2'b11: begin // if both are high
-                if (turn_ptr == 0) begin
-                    next_grant_a  = 1'b1;
-                    next_turn_ptr = 1'b1;
-                end  
-                else begin
-                    next_grant_b  = 1'b1;
-                    next_turn_ptr = 1'b0;
+                if (!busy_a && !busy_b) begin
+                    case ({next_pending_a, next_pending_b})
+                        
+                        2'b10: begin
+                            next_selected = 1'b0;
+                            next_grant_a = 1'b1;
+                            grant_pending_next = 1'b1;
+                        end
+
+                        2'b01: begin
+                            next_selected = 1'b1;
+                            next_grant_b = 1'b1;
+                            grant_pending_next = 1'b1;
+                        end
+
+                        2'b11: begin
+                            case(turn_ptr)
+                                1'b0: begin
+                                    next_selected = 1'b0;
+                                    next_grant_a = 1'b1;
+                                end
+                                1'b1: begin
+                                    next_selected = 1'b1;
+                                    next_grant_b = 1'b1;
+                                end
+
+                                default: begin
+                                    next_selected = 1'b0;
+                                    next_grant_a = 1'b1;
+                                end
+                            endcase
+                            grant_pending_next = 1'b1;
+                        end
+                        
+                        default: begin
+                            next_grant_a = 1'b0;
+                            next_grant_b = 1'b0;
+                            grant_pending_next = 1'b0;
+                        end
+                    endcase
                 end
             end
-                
+
             default: begin
-                next_grant_a  = 1'b0;
-                next_grant_b  = 1'b0;
-                next_turn_ptr = turn_ptr;
+                next_grant_a = 1'b0;
+                next_grant_b = 1'b0;
+                grant_pending_next = 1'b0;
             end
-        endcase
+        endcase  
     end
     
-    // Sequential logic with synchronous active-high reset
-    always @ (posedge clk) begin
+    always@(posedge clk) begin
         if (reset) begin
-            grant_a  <= 1'b0;
-            grant_b  <= 1'b0;
+            pending_a <= 1'b0;
+            pending_b <= 1'b0;
+            grant_pending <= 1'b0;
+            selected <= 1'b0;
             turn_ptr <= 1'b0;
+            grant_a <= 1'b0;
+            grant_b <= 1'b0;
         end
         else begin
-            grant_a  <= next_grant_a;
-            grant_b  <= next_grant_b;
-            turn_ptr <= next_turn_ptr;
+            pending_a <= next_pending_a;
+            pending_b <= next_pending_b;
+            grant_pending <= grant_pending_next;
+            selected <= next_selected;
+            turn_ptr <= turn_ptr_next;
+            grant_a <= next_grant_a;
+            grant_b <= next_grant_b;
         end
     end
-        
 endmodule
