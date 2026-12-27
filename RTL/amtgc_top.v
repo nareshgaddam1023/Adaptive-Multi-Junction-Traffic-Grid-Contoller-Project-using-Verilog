@@ -1,18 +1,22 @@
 module amtgc_top(
      parameter COUNTER_WIDTH = 16,
      // Junction A timing parameters
-     parameter A_GREEN_TIME = 9,
-     parameter A_YELLOW_TIME = 3,
-     parameter A_RED_TIME = 2,
-     parameter A_PED_TIME = 5,
+     parameter [COUNTER_WIDTH-1:0] A_GREEN_TIME = 9,
+     parameter [COUNTER_WIDTH-1:0] A_YELLOW_TIME = 3,
+     parameter [COUNTER_WIDTH-1:0] A_RED_TIME = 2,
+     parameter [COUNTER_WIDTH-1:0] A_PED_TIME = 5,
      // Junction B timing parameters (different configuration compared to A)
-     parameter B_GREEN_TIME = 6,
-     parameter B_YELLOW_TIME = 2,
-     parameter B_RED_TIME = 3,
-     parameter B_PED_TIME = 4
+     parameter [COUNTER_WIDTH-1:0] B_GREEN_TIME = 6,
+     parameter [COUNTER_WIDTH-1:0]B_YELLOW_TIME = 2,
+     parameter [COUNTER_WIDTH-1:0] B_RED_TIME = 3,
+     parameter [COUNTER_WIDTH-1:0] B_PED_TIME = 4,
+     // Green-wave coordination timing (cycles after Junction A NS_green starts)
+     parameter [COUNTER_WIDTH-1:0]   GW_OFFSET_MIN = 2,
+     parameter [COUNTER_WIDTH-1:0]   GW_OFFSET_MAX = 10
 )(
      input clk,reset,
      input Ped_request_A,Ped_request_B,
+     input emergency_override,
      // Junction-A outputs
      output reg NS_green_A,NS_yellow_A,NS_red_A,
      output reg EW_green_A,EW_yellow_A,EW_red_A,
@@ -28,12 +32,11 @@ module amtgc_top(
      output reg  gw_in_window
 );
      
-     reg emerg_hold_q;
-     reg [1:0] emerg_entry_cnt;
+
      wire junc_reset_A = reset | emerg_hold_q;
      wire junc_reset_B = reset | emerg_hold_q;
      
-     // Pedestrian Arbiter (request/grant interface only; no FSM state access)
+     // Pedestrian Arbiter
      wire arb_req_A = Ped_req_A & ~junc_reset_A;
      wire arb_req_B = Ped_req_B & ~junc_reset_B;
      
@@ -47,6 +50,22 @@ module amtgc_top(
      .grant_a (Ped_grant_A),
      .grant_b (Ped_grant_B)
 );
+
+     // Emergency Override
+     reg emerg_hold_q;
+     reg [1:0] emerg_entry_cnt;
+     always @(posedge clk) begin
+          if (reset) begin
+          emerg_hold_q         <= 1'b0;
+          emerg_entry_cnt      <= 2'd0;
+          emerg_all_red_active <= 1'b0;
+          end
+          else if (emergency_override) begin
+          emerg_hold_q         <= 1'b1;
+          emerg_all_red_active <= 1'b1;
+
+          end
+     end
      
      // Junction-A Junction Controller Instance
      wire NS_green_A_raw, NS_yellow_A_raw, NS_red_A_raw;
