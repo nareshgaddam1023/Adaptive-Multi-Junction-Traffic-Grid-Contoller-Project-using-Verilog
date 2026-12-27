@@ -11,36 +11,33 @@ module amtgc_top(
      parameter B_RED_TIME = 3,
      parameter B_PED_TIME = 4
 )(
-input clk,reset,
-input Ped_request_A,Ped_request_B,
-
-// Junction-A outputs
-output reg NS_green_A,NS_yellow_A,NS_red_A,
-output reg EW_green_A,EW_yellow_A,EW_red_A,
-output reg Ped_light_A,
-output reg Ped_grant_A,
-
-// Junction-B outputs
-output reg NS_green_B,NS_yellow_B,NS_red_B,
-output reg EW_green_B,EW_yellow_B,EW_red_B,
-output reg Ped_light_B,
-output reg Ped_grant_B,
-output reg  emerg_all_red_active,
-output reg  [COUNTER_WIDTH-1:0] gw_offset_cycles, // green wave coordinator waiting cycles
-output reg  gw_in_window
+     input clk,reset,
+     input Ped_request_A,Ped_request_B,
+     // Junction-A outputs
+     output reg NS_green_A,NS_yellow_A,NS_red_A,
+     output reg EW_green_A,EW_yellow_A,EW_red_A,
+     output reg Ped_light_A,
+     output reg Ped_grant_A,
+     // Junction-B outputs
+     output reg NS_green_B,NS_yellow_B,NS_red_B,
+     output reg EW_green_B,EW_yellow_B,EW_red_B,
+     output reg Ped_light_B,
+     output reg Ped_grant_B,
+     output reg  emerg_all_red_active,
+     output reg  [COUNTER_WIDTH-1:0] gw_offset_cycles, // green wave coordinator waiting cycles
+     output reg  gw_in_window
 );
-
-reg emerg_hold_q;
-reg [1:0] emerg_entry_cnt;
-
-wire junc_reset_A = reset | emerg_hold_q;
-wire junc_reset_B = reset | emerg_hold_q;
-
-// Pedestrian Arbiter (request/grant interface only; no FSM state access)
-wire arb_req_A = Ped_req_A & ~junc_reset_A;
-wire arb_req_B = Ped_req_B & ~junc_reset_B;
-
-ped_arbiter u_ped_arbiter (
+     
+     reg emerg_hold_q;
+     reg [1:0] emerg_entry_cnt;
+     wire junc_reset_A = reset | emerg_hold_q;
+     wire junc_reset_B = reset | emerg_hold_q;
+     
+     // Pedestrian Arbiter (request/grant interface only; no FSM state access)
+     wire arb_req_A = Ped_req_A & ~junc_reset_A;
+     wire arb_req_B = Ped_req_B & ~junc_reset_B;
+     
+     ped_arbiter u_ped_arbiter (
      .clk     (clk),
      .reset   (reset),
      .req_a   (arb_req_A),
@@ -50,71 +47,73 @@ ped_arbiter u_ped_arbiter (
      .grant_a (Ped_grant_A),
      .grant_b (Ped_grant_B)
 );
-
-// Junction-A Junction Controller Instance
-wire NS_green_A_raw, NS_yellow_A_raw, NS_red_A_raw;
-wire EW_green_A_raw, EW_yellow_A_raw, EW_red_A_raw;
-wire Ped_light_A_raw;
-junction_controller #(
-     .COUNTER_WIDTH (COUNTER_WIDTH),
-     .GREEN_TIME (A_GREEN_TIME),
-     .YELLOW_TIME (A_YELLOW_TIME),
-     .RED_TIME (A_RED_TIME),
-     .PED_TIME (A_PED_TIME)
-) junction_A (
-     .clk (clk),
-     .reset (junc_reset_A),
-     .Ped_request (Ped_req_A),
-     .Ped_grant (Ped_grant_A),
-     .NS_green (NS_green_A_raw),
-     .NS_yellow (NS_yellow_A_raw),
-     .NS_red (NS_red_A_raw),
-     .EW_green (EW_green_A_raw),
-     .EW_yellow (EW_yellow_A_raw),
-     .EW_red (EW_red_A_raw),
-     .Ped_light (Ped_light_A_raw)
-)
-
-// Junction-B Junction Controller Instance
-wire NS_green_B_raw, NS_yellow_B_raw, NS_red_B_raw;
-wire EW_green_B_raw, EW_yellow_B_raw, EW_red_B_raw;
-wire Ped_light_B_raw;
-junction_controller #(
-     .COUNTER_WIDTH (COUNTER_WIDTH),
-     .GREEN_TIME (B_GREEN_TIME),
-     .YELLOW_TIME (B_YELLOW_TIME),
-     .RED_TIME (B_RED_TIME),
-     .PED_TIME (B_PED_TIME)
-) junction_B (
-     .clk (clk),
-     .reset (junc_reset_B),
-     .Ped_request (Ped_req_B),
-     .Ped_grant (Ped_grant_B),
-     .NS_green (NS_green_B_raw),
-     .NS_yellow (NS_yellow_B_raw),
-     .NS_red (NS_red_B_raw),
-     .EW_green (EW_green_B_raw),
-     .EW_yellow (EW_yellow_B_raw),
-     .EW_red (EW_red_B_raw),
-     .Ped_light (Ped_light_B_raw)
-)
-
- // Safe Output Masking During Emergency Override
-     // Junction-A outputs    
+     
+     // Junction-A Junction Controller Instance
+     wire NS_green_A_raw, NS_yellow_A_raw, NS_red_A_raw;
+     wire EW_green_A_raw, EW_yellow_A_raw, EW_red_A_raw;
+     wire Ped_light_A_raw;
+     
+     junction_controller #(
+          .COUNTER_WIDTH (COUNTER_WIDTH),
+          .GREEN_TIME (A_GREEN_TIME),
+          .YELLOW_TIME (A_YELLOW_TIME),
+          .RED_TIME (A_RED_TIME),
+          .PED_TIME (A_PED_TIME)
+     ) junction_A_instance (
+          .clk (clk),
+          .reset (junc_reset_A),
+          .Ped_request (Ped_req_A),
+          .Ped_grant (Ped_grant_A),
+          .NS_green (NS_green_A_raw),
+          .NS_yellow (NS_yellow_A_raw),
+          .NS_red (NS_red_A_raw),
+          .EW_green (EW_green_A_raw),
+          .EW_yellow (EW_yellow_A_raw),
+          .EW_red (EW_red_A_raw),
+          .Ped_light (Ped_light_A_raw)
+     )
+     
+     // Junction-B Junction Controller Instance
+     wire NS_green_B_raw, NS_yellow_B_raw, NS_red_B_raw;
+     wire EW_green_B_raw, EW_yellow_B_raw, EW_red_B_raw;
+     wire Ped_light_B_raw;
+     
+     junction_controller #(
+          .COUNTER_WIDTH (COUNTER_WIDTH),
+          .GREEN_TIME (B_GREEN_TIME),
+          .YELLOW_TIME (B_YELLOW_TIME),
+          .RED_TIME (B_RED_TIME),
+          .PED_TIME (B_PED_TIME)
+     ) junction_B_instance (
+          .clk (clk),
+          .reset (junc_reset_B),
+          .Ped_request (Ped_req_B),
+          .Ped_grant (Ped_grant_B),
+          .NS_green (NS_green_B_raw),
+          .NS_yellow (NS_yellow_B_raw),
+          .NS_red (NS_red_B_raw),
+          .EW_green (EW_green_B_raw),
+          .EW_yellow (EW_yellow_B_raw),
+          .EW_red (EW_red_B_raw),
+          .Ped_light (Ped_light_B_raw)
+     )
+     
+     // Safe Output Masking During Emergency Override
+     // Junction-A outputs
      assign NS_green_A  = emerg_all_red_active ? 1'b0 : NS_green_A_raw;
      assign NS_yellow_A = emerg_all_red_active ? 1'b0 : NS_yellow_A_raw;
-    assign NS_red_A    = emerg_all_red_active ? 1'b1 : NS_red_A_raw;
-    assign EW_green_A  = emerg_all_red_active ? 1'b0 : EW_green_A_raw;
-    assign EW_yellow_A = emerg_all_red_active ? 1'b0 : EW_yellow_A_raw;
-    assign EW_red_A    = emerg_all_red_active ? 1'b1 : EW_red_A_raw;
-    assign Ped_light_A = emerg_all_red_active ? 1'b0 : Ped_light_A_raw;
-    
+     assign NS_red_A    = emerg_all_red_active ? 1'b1 : NS_red_A_raw;
+     assign EW_green_A  = emerg_all_red_active ? 1'b0 : EW_green_A_raw;
+     assign EW_yellow_A = emerg_all_red_active ? 1'b0 : EW_yellow_A_raw;
+     assign EW_red_A    = emerg_all_red_active ? 1'b1 : EW_red_A_raw;
+     assign Ped_light_A = emerg_all_red_active ? 1'b0 : Ped_light_A_raw;
+     
      // Junction-B outputs
-    assign NS_green_B  = emerg_all_red_active ? 1'b0 : NS_green_B_raw;
-    assign NS_yellow_B = emerg_all_red_active ? 1'b0 : NS_yellow_B_raw;
-    assign NS_red_B    = emerg_all_red_active ? 1'b1 : NS_red_B_raw;
-    assign EW_green_B  = emerg_all_red_active ? 1'b0 : EW_green_B_raw;
-    assign EW_yellow_B = emerg_all_red_active ? 1'b0 : EW_yellow_B_raw;
-    assign EW_red_B    = emerg_all_red_active ? 1'b1 : EW_red_B_raw;
-    assign Ped_light_B = emerg_all_red_active ? 1'b0 : Ped_light_B_raw;
+     assign NS_green_B  = emerg_all_red_active ? 1'b0 : NS_green_B_raw;
+     assign NS_yellow_B = emerg_all_red_active ? 1'b0 : NS_yellow_B_raw;
+     assign NS_red_B    = emerg_all_red_active ? 1'b1 : NS_red_B_raw;
+     assign EW_green_B  = emerg_all_red_active ? 1'b0 : EW_green_B_raw;
+     assign EW_yellow_B = emerg_all_red_active ? 1'b0 : EW_yellow_B_raw;
+     assign EW_red_B    = emerg_all_red_active ? 1'b1 : EW_red_B_raw;
+     assign Ped_light_B = emerg_all_red_active ? 1'b0 : Ped_light_B_raw;
 endmodule 
