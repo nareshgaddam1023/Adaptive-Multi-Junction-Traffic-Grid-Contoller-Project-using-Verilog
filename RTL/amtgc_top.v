@@ -31,17 +31,14 @@ module amtgc_top #(
      output reg [COUNTER_WIDTH-1:0] gw_offset_cycles, // green wave coordinator waiting cycles
      output reg gw_in_window
 );
-     reg emerg_hold_q;
-     wire junc_reset_A = reset | emerg_hold_q;
-     wire junc_reset_B = reset | emerg_hold_q;
      
      // Pedestrian Arbiter
-     wire arb_req_A = Ped_req_A & ~junc_reset_A;
-     wire arb_req_B = Ped_req_B & ~junc_reset_B;
+     wire arb_req_A = Ped_req_A & ~reset & ~emergency_override;
+     wire arb_req_B = Ped_req_B & ~reset & ~emergency_override;
      
      ped_arbiter u_ped_arbiter (
      .clk     (clk),
-     .reset   (reset),
+     .reset   (reset | emerg_hold_q),
      .req_a   (arb_req_A),
      .req_b   (arb_req_B),
      .busy_a  (Ped_light_A),
@@ -52,18 +49,10 @@ module amtgc_top #(
 
      // Emergency Override
      always @(posedge clk) begin
-          if (reset) begin
-               emerg_hold_q         <= 1'b0;
-               Emerg_all_red_active <= 1'b0;
-          end
-          else if (emergency_override) begin
-               emerg_hold_q         <= 1'b1;
-               Emerg_all_red_active <= 1'b1;
-          end
-          else begin
-               emerg_hold_q <= 1'b0;
-               Emerg_all_red_active <= 1'b0;
-          end
+        if (reset)
+            Emerg_all_red_active <= 1'b0;
+        else
+            Emerg_all_red_active <= emergency_override;
      end
      
      // Junction-A Junction Controller Instance
@@ -77,11 +66,12 @@ module amtgc_top #(
           .YELLOW_TIME (A_YELLOW_TIME),
           .RED_TIME (A_RED_TIME),
           .PED_TIME (A_PED_TIME)
-     ) junction_A_instance (
+     ) junction_A_instance (  // Included EMERGENCY_ALL_RED recovery
           .clk (clk),
-          .reset (junc_reset_A),
+          .reset (reset),
           .Ped_request (Ped_req_A),
           .Ped_grant (Ped_grant_A),
+          .emergency_override (emergency_override),
           .NS_green (NS_green_A_raw),
           .NS_yellow (NS_yellow_A_raw),
           .NS_red (NS_red_A_raw),
@@ -102,11 +92,12 @@ module amtgc_top #(
           .YELLOW_TIME (B_YELLOW_TIME),
           .RED_TIME (B_RED_TIME),
           .PED_TIME (B_PED_TIME)
-     ) junction_B_instance (
+     ) junction_B_instance (  // Included EMERGENCY_ALL_RED recovery
           .clk (clk),
-          .reset (junc_reset_B),
+          .reset (reset),
           .Ped_request (Ped_req_B),
           .Ped_grant (Ped_grant_B),
+          .emergency_override (emergency_override),
           .NS_green (NS_green_B_raw),
           .NS_yellow (NS_yellow_B_raw),
           .NS_red (NS_red_B_raw),
@@ -118,22 +109,24 @@ module amtgc_top #(
      
      // Safe Output Masking During Emergency Override
      // Junction-A outputs
-     assign NS_green_A  = Emerg_all_red_active ? 1'b0 : NS_green_A_raw;
-     assign NS_yellow_A = Emerg_all_red_active ? 1'b0 : NS_yellow_A_raw;
-     assign NS_red_A    = Emerg_all_red_active ? 1'b1 : NS_red_A_raw;
-     assign EW_green_A  = Emerg_all_red_active ? 1'b0 : EW_green_A_raw;
-     assign EW_yellow_A = Emerg_all_red_active ? 1'b0 : EW_yellow_A_raw;
-     assign EW_red_A    = Emerg_all_red_active ? 1'b1 : EW_red_A_raw;
-     assign Ped_light_A = Emerg_all_red_active ? 1'b0 : Ped_light_A_raw;
+     wire emerg_mask = emergency_override | Emerg_all_red_active;
+     
+     assign NS_green_A  = emerg_mask ? 1'b0 : NS_green_A_raw;
+     assign NS_yellow_A = emerg_mask ? 1'b0 : NS_yellow_A_raw;
+     assign NS_red_A    = emerg_mask ? 1'b1 : NS_red_A_raw;
+     assign EW_green_A  = emerg_mask ? 1'b0 : EW_green_A_raw;
+     assign EW_yellow_A = emerg_mask ? 1'b0 : EW_yellow_A_raw;
+     assign EW_red_A    = emerg_mask ? 1'b1 : EW_red_A_raw;
+     assign Ped_light_A = emerg_mask ? 1'b0 : Ped_light_A_raw;
      
      // Junction-B outputs
-     assign NS_green_B  = Emerg_all_red_active ? 1'b0 : NS_green_B_raw;
-     assign NS_yellow_B = Emerg_all_red_active ? 1'b0 : NS_yellow_B_raw;
-     assign NS_red_B    = Emerg_all_red_active ? 1'b1 : NS_red_B_raw;
-     assign EW_green_B  = Emerg_all_red_active ? 1'b0 : EW_green_B_raw;
-     assign EW_yellow_B = Emerg_all_red_active ? 1'b0 : EW_yellow_B_raw;
-     assign EW_red_B    = Emerg_all_red_active ? 1'b1 : EW_red_B_raw;
-     assign Ped_light_B = Emerg_all_red_active ? 1'b0 : Ped_light_B_raw;
+     assign NS_green_B  = emerg_mask ? 1'b0 : NS_green_B_raw;
+     assign NS_yellow_B = emerg_mask ? 1'b0 : NS_yellow_B_raw;
+     assign NS_red_B    = emerg_mask ? 1'b1 : NS_red_B_raw;
+     assign EW_green_B  = emerg_mask ? 1'b0 : EW_green_B_raw;
+     assign EW_yellow_B = emerg_mask ? 1'b0 : EW_yellow_B_raw;
+     assign EW_red_B    = emerg_mask ? 1'b1 : EW_red_B_raw;
+     assign Ped_light_B = emerg_mask ? 1'b0 : Ped_light_B_raw;
 
      // Green-Wave Coordination Offset (measures Junction-A -> Junction-B NS_green signal delay)
      reg ns_green_A_d;
@@ -146,7 +139,7 @@ module amtgc_top #(
      assign b_ns_green_rise = NS_green_B & ~ns_green_B_d;
 
      always@(posedge clk) begin
-          if (reset | Emerg_all_red_active) begin
+          if (reset | emerg_mask) begin
                ns_green_A_d <= 1'b0;
                ns_green_B_d <= 1'b0;
                tracking_gw <= 1'b0;
@@ -165,10 +158,7 @@ module amtgc_top #(
                end
                else if (b_ns_green_rise && tracking_gw) begin
                     tracking_gw <= 1'b0;
-                    if ((gw_offset_cycles >= GW_OFFSET_MIN) && (gw_offset_cycles <= GW_OFFSET_MAX))
-                         gw_in_window <= 1'b1;
-                    else
-                         gw_in_window <= 1'b0;
+                    gw_in_window <= ((gw_offset_cycles >= GW_OFFSET_MIN) && (gw_offset_cycles <= GW_OFFSET_MAX));
                end
                else if (tracking_gw) begin
                     gw_offset_cycles <= gw_offset_cycles + {{(COUNTER_WIDTH-1){1'b0}}, 1'b1};
