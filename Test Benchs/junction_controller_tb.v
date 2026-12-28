@@ -42,7 +42,7 @@ module junction_controller_tb;
         .YELLOW_TIME(A_YELLOW_TIME),
         .RED_TIME(A_RED_TIME),
         .PED_TIME(A_PED_TIME)
-    ) dut1 (.clk(clk),.reset(reset),.Ped_request(Ped_request_A),.Ped_grant(Ped_grant_A),.NS_green(NS_green_A),.NS_yellow(NS_yellow_A),.NS_red(NS_red_A),.EW_green(EW_green_A),.EW_yellow(EW_yellow_A),.EW_red(EW_red_A),.Ped_light(Ped_light_A));
+    ) dut1 (.clk(clk),.reset(reset),.Ped_request(Ped_request_A),.Ped_grant(Ped_grant_A),.emergency_override (1'b0),.NS_green(NS_green_A),.NS_yellow(NS_yellow_A),.NS_red(NS_red_A),.EW_green(EW_green_A),.EW_yellow(EW_yellow_A),.EW_red(EW_red_A),.Ped_light(Ped_light_A));
     
     // Junction-B Instance 
     junction_controller #(
@@ -51,7 +51,7 @@ module junction_controller_tb;
         .YELLOW_TIME(B_YELLOW_TIME),
         .RED_TIME(B_RED_TIME),
         .PED_TIME(B_PED_TIME)
-    ) dut2 (.clk(clk),.reset(reset),.Ped_request(Ped_request_B),.Ped_grant(Ped_grant_B),.NS_green(NS_green_B),.NS_yellow(NS_yellow_B),.NS_red(NS_red_B),.EW_green(EW_green_B),.EW_yellow(EW_yellow_B),.EW_red(EW_red_B),.Ped_light(Ped_light_B));
+    ) dut2 (.clk(clk),.reset(reset),.Ped_request(Ped_request_B),.Ped_grant(Ped_grant_B),.emergency_override (1'b0),.NS_green(NS_green_B),.NS_yellow(NS_yellow_B),.NS_red(NS_red_B),.EW_green(EW_green_B),.EW_yellow(EW_yellow_B),.EW_red(EW_red_B),.Ped_light(Ped_light_B));
     
     // task for reset and intitializing the values
     task automatic apply_reset; begin
