@@ -168,38 +168,44 @@ module junction_controller #(
         EW_red    = 1'b1;
         Ped_light = 1'b0;
         
-        case(state)
-            NS_GREEN: begin
-                NS_green = 1'b1;
-                NS_red = 1'b0;
-            end
-            NS_YELLOW: begin
-                NS_yellow = 1'b1;
-                NS_red = 1'b0;
-            end
-            EW_GREEN: begin
-                EW_green = 1'b1;
-                EW_red = 1'b0;
-            end
-            EW_YELLOW: begin
-                EW_yellow = 1'b1;
-                EW_red = 1'b0;
-            end
-            ALL_RED_1,ALL_RED_2,EMERGENCY_ALL_RED: begin
-                NS_red = 1'b1;
-                EW_red = 1'b1;
-            end
-            PEDESTRIAN: begin
-                NS_red = 1'b1;
-                EW_red = 1'b1;
-                Ped_light = 1'b1;
-            end
-            
-            default: begin
-                NS_red = 1'b1;
-                EW_red = 1'b1;
-                Ped_light = 1'b0;
-            end
-        endcase
+         if (emergency_override) begin // for immediate response
+            NS_red = 1'b1;
+            EW_red = 1'b1;
+        end
+        else begin
+            case(state)
+                NS_GREEN: begin
+                    NS_green = 1'b1;
+                    NS_red = 1'b0;
+                end
+                NS_YELLOW: begin
+                    NS_yellow = 1'b1;
+                    NS_red = 1'b0;
+                end
+                EW_GREEN: begin
+                    EW_green = 1'b1;
+                    EW_red = 1'b0;
+                end
+                EW_YELLOW: begin
+                    EW_yellow = 1'b1;
+                    EW_red = 1'b0;
+                end
+                ALL_RED_1,ALL_RED_2,EMERGENCY_ALL_RED: begin
+                    NS_red = 1'b1;
+                    EW_red = 1'b1;
+                end
+                PEDESTRIAN: begin
+                    NS_red = 1'b1;
+                    EW_red = 1'b1;
+                    Ped_light = 1'b1;
+                end
+                
+                default: begin
+                    NS_red = 1'b1;
+                    EW_red = 1'b1;
+                    Ped_light = 1'b0;
+                end
+            endcase
+        end
     end
 endmodule
