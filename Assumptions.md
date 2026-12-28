@@ -49,7 +49,7 @@ This task integrates the individual modules developed in the previous tasks into
 
 **Emergency Override:**
   A system-wide emergency_override input is introduced at the top-level module. When this signal is asserted, both junction controllers must interrupt normal operation and transition into an all-red condition.
-  * **Decoupled `emergency_override` port on `junction_controller`:** Added input wire emergency_override to `junction_controller` instead of OR-ing the top-level override into the reset pin. 
+  * **Decoupled `emergency_override` port on `junction_controller`:** Added input wire emergency_override to `junction_controller` instead of OR-ing the top-level override into the reset pin. Preserves the Task 1 synchronous reset strategy strictly for system resets, keeps each junction's internal FSM synchronized with the top-level all-red output mask via a dedicated EMERGENCY_ALL_RED recovery state, and ensures clean recovery when the override is deasserted.
   * **Emergency override latency (0-cycle mask / 1-cycle registered status):** Combinational masking in amtgc_top forces all-red outputs immediately (0 cycles) when emergency_override is asserted, while Emerg_all_red_active registers on the next rising clock edge (1 cycle) and holds the mask for 1 extra cycle after deassertion. 
   * A common emergency_override input controls both junctions.
   * Emergency override has priority over normal traffic operation.
