@@ -1,12 +1,13 @@
 module junction_controller #(
     parameter COUNTER_WIDTH = 16,
-    parameter GREEN_TIME  = 8,
-    parameter YELLOW_TIME = 3, 
-    parameter RED_TIME    = 2,
-    parameter PED_TIME    = 5
+    parameter [COUNTER_WIDTH-1:0] GREEN_TIME  = 8,
+    parameter [COUNTER_WIDTH-1:0] YELLOW_TIME = 3, 
+    parameter [COUNTER_WIDTH-1:0] RED_TIME    = 2,
+    parameter [COUNTER_WIDTH-1:0] PED_TIME    = 5
 )(
     input clk,reset,
     input Ped_request,Ped_grant,
+    input emergency_override,
     output reg NS_green,
     output reg NS_yellow,
     output reg NS_red,
@@ -16,7 +17,7 @@ module junction_controller #(
     output reg Ped_light
 );
     
-    // FSM states - 7 states
+    // FSM states - 8 states
     parameter NS_GREEN = 3'b000;
     parameter NS_YELLOW = 3'b001;
     parameter ALL_RED_1 = 3'b010;
@@ -24,6 +25,7 @@ module junction_controller #(
     parameter EW_YELLOW = 3'b100;
     parameter ALL_RED_2 = 3'b101;
     parameter PEDESTRIAN = 3'b110;
+    parameter EMERGENCY_ALL_RED = 3'b111;
     
     reg [2:0] state,state_nxt;
     reg pedestrian_pending,pedestrian_pending_nxt;
@@ -48,62 +50,77 @@ module junction_controller #(
         if(Ped_request) begin
             pedestrian_pending_nxt = 1;
         end
-        // state transitions
-        case(state)
-            // NORTH-SOUTH GREEN state
-            NS_GREEN: begin
-                if(timer_done)
-                    state_nxt = NS_YELLOW;
-            end
-            // NORTH-SOUTH YELLOW state
-            NS_YELLOW: begin
-                if(timer_done)
-                    state_nxt = ALL_RED_1;
-            end
-            // FIRST ALL-RED state
-            ALL_RED_1: begin
-                if(timer_done)begin
-                    if(pedestrian_pending && Ped_grant) begin
-                        state_nxt = PEDESTRIAN;
-                        pedestrian_return_state_nxt = EW_GREEN;
-                        pedestrian_pending_nxt = Ped_request;
-                    end
-                    else begin
-                        state_nxt = EW_GREEN;
-                    end
+
+        if (emergency_override) begin
+            state_nxt = EMERGENCY_ALL_RED;
+            pedestrian_pending_nxt      = 1'b0;
+            pedestrian_return_state_nxt = NS_GREEN;
+        end
+        else if (state == EMERGENCY_ALL_RED) begin
+            state_nxt                   = NS_GREEN;
+            pedestrian_pending_nxt      = 1'b0;
+            pedestrian_return_state_nxt = NS_GREEN;
+        end
+        else begin
+            case(state) // state transitions
+                // NORTH-SOUTH GREEN state
+                NS_GREEN: begin
+                    if(timer_done)
+                        state_nxt = NS_YELLOW;
                 end
-            end
-            // EAST-WEST GREEN state
-            EW_GREEN: begin
-                if(timer_done)
-                    state_nxt = EW_YELLOW;
-            end
-            // EAST-WEST YELLOW state
-            EW_YELLOW: begin 
-                if(timer_done)
-                    state_nxt = ALL_RED_2;
-            end
-            // SECOND ALL-RED state
-            ALL_RED_2: begin
-                if(timer_done) begin
-                    if(pedestrian_pending && Ped_grant) begin 
-                        state_nxt = PEDESTRIAN;
-                        pedestrian_return_state_nxt = NS_GREEN;
-                        pedestrian_pending_nxt = Ped_request;
-                    end
-                        else begin
-                            state_nxt = NS_GREEN;
+                // NORTH-SOUTH YELLOW state
+                NS_YELLOW: begin
+                    if(timer_done)
+                        state_nxt = ALL_RED_1;
+                end
+                // FIRST ALL-RED state
+                ALL_RED_1: begin
+                    if(timer_done)begin
+                        if(pedestrian_pending && Ped_grant) begin
+                            state_nxt = PEDESTRIAN;
+                            pedestrian_return_state_nxt = EW_GREEN;
+                            pedestrian_pending_nxt = 0;
                         end
+                        else begin
+                            state_nxt = EW_GREEN;
+                        end
+                    end
                 end
-            end
-            // PEDESTRIAN state
-            PEDESTRIAN: begin
-                if(timer_done)
-                    state_nxt = pedestrian_return_state;
-            end
-            // default state should be NORTH-SOUTH GREEN
-            default: state_nxt = NS_GREEN;
-        endcase
+                // EAST-WEST GREEN state
+                EW_GREEN: begin
+                    if(timer_done)
+                        state_nxt = EW_YELLOW;
+                end
+                // EAST-WEST YELLOW state
+                EW_YELLOW: begin 
+                    if(timer_done)
+                        state_nxt = ALL_RED_2;
+                end
+                // SECOND ALL-RED state
+                ALL_RED_2: begin
+                    if(timer_done) begin
+                        if(pedestrian_pending && Ped_grant) begin 
+                            state_nxt = PEDESTRIAN;
+                            pedestrian_return_state_nxt = NS_GREEN;
+                            pedestrian_pending_nxt = 0;
+                        end
+                            else begin
+                                state_nxt = NS_GREEN;
+                            end
+                    end
+                end
+                // PEDESTRIAN state
+                PEDESTRIAN: begin
+                    if(timer_done)
+                        state_nxt = pedestrian_return_state;
+                end
+                EMERGENCY_ALL_RED: begin
+                    state_nxt = EMERGENCY_ALL_RED;
+                end
+                // default state should be NORTH-SOUTH GREEN
+                default: state_nxt = NS_GREEN;
+            endcase
+        end
     end
     
     // Combinational state timer_target logic
@@ -115,9 +132,8 @@ module junction_controller #(
             EW_GREEN: timer_target = GREEN_TIME;
             NS_YELLOW: timer_target = YELLOW_TIME;
             EW_YELLOW: timer_target = YELLOW_TIME;
-            ALL_RED_1, ALL_RED_2: timer_target = RED_TIME;
+            ALL_RED_1, ALL_RED_2, EMERGENCY_ALL_RED: timer_target = RED_TIME;
             PEDESTRIAN: timer_target = PED_TIME;
-
             default: timer_target = RED_TIME;
         endcase
     end
@@ -169,7 +185,7 @@ module junction_controller #(
                 EW_yellow = 1'b1;
                 EW_red = 1'b0;
             end
-            ALL_RED_1,ALL_RED_2: begin
+            ALL_RED_1,ALL_RED_2,EMERGENCY_ALL_RED: begin
                 NS_red = 1'b1;
                 EW_red = 1'b1;
             end
